@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حاسبة الزكاة - حساب الزكاة الشرعية</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap');
+        body {
+            font-family: 'Tajawal', sans-serif;
+        }
+        .dropdown:hover .dropdown-menu {
+            display: block;
+        }
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        :root {
+            --primary-purple: #6a0dad;
+            --dark-purple: #4b0082;
+            --light-purple: #9370db;
+            --lighter-purple: #d8bfd8;
+            --light-green: #90ee90;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+    <!-- Header -->
+    <header class="bg-[var(--primary-purple)] text-white shadow-lg">
+        <div class="container mx-auto px-4 py-6">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="flex items-center mb-4 md:mb-0">
+                    <i class="fas fa-hand-holding-usd text-3xl mr-3"></i>
+                    <h1 class="text-2xl md:text-3xl font-bold">حاسبة الزكاة الشرعية</h1>
+                </div>
+                <nav class="flex space-x-6 space-x-reverse">
+                    <a href="#home" class="hover:text-green-200 transition">الرئيسية</a>
+                    <a href="#calculator" class="hover:text-green-200 transition">الحاسبة</a>
+                    <a href="#hijri-calculator" class="hover:text-green-200 transition">حساب الحول</a>
+                    <a href="#about" class="hover:text-green-200 transition">عن الزكاة</a>
+                    <a href="#types" class="hover:text-green-200 transition">أنواع الزكاة</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="home" class="py-16 bg-gradient-to-r from-[var(--dark-purple)] to-[var(--primary-purple)] text-white">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col md:flex-row items-center">
+                <div class="md:w-1/2 mb-8 md:mb-0">
+                    <h2 class="text-3xl md:text-4xl font-bold mb-4">حاسبة الزكاة الشرعية</h2>
+                    <p class="text-lg mb-6">أداة سهلة لحساب الزكاة الواجبة على أموالك وفق الشريعة الإسلامية</p>
+                    <a href="#calculator" class="bg-white text-[var(--primary-purple)] px-6 py-3 rounded-lg font-bold hover:bg-gray-100 transition inline-block">ابدأ الحساب الآن</a>
+                </div>
+                <div class="md:w-1/2 flex justify-center">
+                    <img src="https://img.icons8.com/color/480/000000/islam.png" alt="Zakat" class="w-64 h-64 object-contain">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Hijri Year Calculator -->
+    <section id="hijri-calculator" class="py-12 bg-[var(--lighter-purple)]">
+        <div class="container mx-auto px-4">
+            <h2 class="text-2xl font-bold text-center mb-8 text-[var(--primary-purple)]">حساب الحول الهجري</h2>
+            <div class="max-w-md mx-auto bg-white rounded-xl shadow-md p-6">
+                <div class="mb-4">
+                    <label for="hijriDate" class="block text-gray-700 mb-2">تاريخ بداية الحول (هجري)</label>
+                    <input type="date" id="hijriDate" class="w-full px-4 py-3 border border-gray-300 rounded-lg">
+                </div>
+                <button onclick="calculateHijriYear()" class="w-full bg-[var(--primary-purple)] text-white py-3 px-4 rounded-lg font-bold hover:bg-[var(--dark-purple)] transition">حساب نهاية الحول</button>
+                <div id="hijriResult" class="mt-4 p-4 bg-green-50 rounded-lg hidden">
+                    <p class="font-medium text-green-800" id="hijriResultText"></p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Calculator Section -->
+    <section id="calculator" class="py-16 bg-white">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-12 text-[var(--primary-purple)]">حاسبة الزكاة</h2>
+            
+            <div class="max-w-3xl mx-auto bg-gray-50 rounded-xl shadow-md overflow-hidden p-6">
+                <div class="mb-6">
+                    <label for="zakatType" class="block text-lg font-medium text-gray-700 mb-2">اختر نوع الزكاة</label>
+                    <select id="zakatType" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                        <option value="money">زكاة المال (النقود)</option>
+                        <option value="gold">زكاة الذهب والفضة</option>
+                        <option value="trade">زكاة عروض التجارة</option>
+                        <option value="agriculture">زكاة الزراعة</option>
+                        <option value="livestock">زكاة الأنعام (الإبل، البقر، الغنم)</option>
+                        <option value="investment">زكاة الاستثمارات</option>
+                    </select>
+                </div>
+
+                <!-- Money Zakat Form -->
+                <div id="moneyForm" class="zakat-form fade-in">
+                    <div class="mb-4">
+                        <label for="moneyAmount" class="block text-gray-700 mb-2">المبلغ المالي (بالريال السعودي)</label>
+                        <input type="number" id="moneyAmount" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500" placeholder="أدخل المبلغ">
+                    </div>
+                    <div class="mb-4">
+                        <label for="moneyPeriod" class="block text-gray-700 mb-2">هل مر عليه حول كامل؟</label>
+                        <select id="moneyPeriod" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                            <option value="yes">نعم (مر عليه سنة قمرية)</option>
+                            <option value="no">لا (لم يمر عليه سنة قمرية)</option>
+                        </select>
+                    </div>
+                    <div class="mb-4">
+                        <label for="moneyDebts" class="block text-gray-700 mb-2">الديون المستحقة (إن وجدت)</label>
+                        <input type="number" id="moneyDebts" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500" placeholder="أدخل قيمة الديون" value="0">
+                    </div>
+                    <button onclick="calculateMoneyZakat()" class="w-full bg-[var(--primary-purple)] text-white py-3 px-4 rounded-lg font-bold hover:bg-[var(--dark-purple)] transition mt-4">حساب الزكاة</button>
+                </div>
+
+                <!-- Gold Zakat Form -->
+                <div id="goldForm" class="zakat-form hidden fade-in">
+                    <div class="mb-4">
+                        <label for="goldType" class="block text-gray-700 mb-2">نوع المعدن</label>
+                        <select id="goldType" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                            <option value="gold">ذهب</option>
+                            <option value="silver">فضة</option>
+                        </select>
+                    </div>
+                    <div class="mb-4">
+                        <label for="goldWeight" class="block text-gray-700 mb-2">الوزن (بالجرام)</label>
+                        <input type="number" id="goldWeight" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500" placeholder="أدخل الوزن">
+                    </div>
+                    <div class="mb-4">
+                        <label for="goldCarat" class="block text-gray-700 mb-2">عيار الذهب (إذا كان ذهباً)</label>
+                        <select id="goldCarat" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                            <option value="24">24 قيراط</option>
+                            <option value="22">22 قيراط</option>
+                            <option value="21">21 قيراط</option>
+                            <option value="18">18 قيراط</option>
+                        </select>
+                    </div>
+                    <div class="mb-4">
+                        <label for="goldPeriod" class="block text-gray-700 mb-2">هل مر عليه حول كامل؟</label>
+                        <select id="goldPeriod" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                            <option value="yes">نعم (مر عليه سنة قمرية)</option>
+                            <option value="no">لا (لم يمر عليه سنة قمرية)</option>
+                        </select>
+                    </div>
+                    <button onclick="calculateGoldZakat()" class="w-full bg-green-600 text-white py-3 px-4 rounded-lg font-bold hover:bg-green-700 transition mt-4">حساب الزكاة</button>
+                </div>
+
+                <!-- Trade Zakat Form -->
+                <div id="tradeForm" class="zakat-form hidden fade-in">
+                    <div class="mb-4">
+                        <label for="tradeValue" class="block text-gray-700 mb-2">قيمة عروض التجارة (بالريال السعودي)</label>
+                        <input type="number" id="tradeValue" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500" placeholder="أدخل القيمة">
+                    </div>
+                    <div class="mb-4">
+                        <label for="tradeDebts" class="block text-gray-700 mb-2">الديون المستحقة (إن وجدت)</label>
+                        <input type="number" id="tradeDebts" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500" placeholder="أدخل قيمة الديون" value="0">
+                    </div>
+                    <div class="mb-4">
+                        <label for="tradePeriod" class="block text-gray-700 mb-2">هل مر عليه حول كامل؟</label>
+                        <select id="tradePeriod" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                            <option value="yes">نعم (مر عليه سنة قمرية)</option>
+                            <option value="no">لا (لم يمر عليه سنة قمرية)</option>
+                        </select>
+                    </div>
+                    <button onclick="calculateTradeZakat()" class="w-full bg-green-600 text-white py-3 px-4 rounded-lg font-bold hover:bg-green-700 transition mt-4">حساب الزكاة</button>
+                </div>
+
+                <!-- Agriculture Zakat Form -->
+                <div id="agricultureForm" class="zakat-form hidden fade-in">
+                    <div class="mb-4">
+                        <label for="agriType" class="block text-gray-700 mb-2">نوع الزراعة</label>
+                        <select id="agriType" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                            <option value="natural">زراعة تعتمد على المطر (بدون ري)</option>
+                            <option value="irrigated">زراعة مروية (باستخدام الري)</option>
+                        </select>
+                    </div>
+                    <div class="mb-4">
+                        <label for="agriAmount" class="block text-gray-700 mb-2">كمية المحصول (بالكيلوغرام)</label>
+                        <input type="number" id="agriAmount" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500" placeholder="أدخل الكمية">
+                    </div>
+                    <div class="mb-4">
+                        <label for="agriNisab" class="block text-gray-700 mb-2">هل بلغت النصاب؟ (أكثر من 653 كجم)</label>
+                        <select id="agriNisab" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                            <option value="yes">نعم</option>
+                            <option value="no">لا</option>
+                        </select>
+                    </div>
+                    <button onclick="calculateAgricultureZakat()" class="w-full bg-green-600 text-white py-3 px-4 rounded-lg font-bold hover:bg-green-700 transition mt-4">حساب الزكاة</button>
+                </div>
+
+                <!-- Livestock Zakat Form -->
+                <div id="livestockForm" class="zakat-form hidden fade-in">
+                    <div class="mb-4">
+                        <label for="livestockType" class="block text-gray-700 mb-2">نوع الأنعام</label>
+                        <select id="livestockType" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                            <option value="camel">الإبل</option>
+                            <option value="cow">البقر</option>
+                            <option value="sheep">الغنم (الضأن والماعز)</option>
+                        </select>
+                    </div>
+                    <div class="mb-4">
+                        <label for="livestockCount" class="block text-gray-700 mb-2">عدد الرؤوس</label>
+                        <input type="number" id="livestockCount" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500" placeholder="أدخل العدد">
+                    </div>
+                    <div class="mb-4">
+                        <label for="livestockPeriod" class="block text-gray-700 mb-2">هل مر عليها حول كامل؟</label>
+                        <select id="livestockPeriod" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                            <option value="yes">نعم (مر عليها سنة قمرية)</option>
+                            <option value="no">لا (لم تمر عليها سنة قمرية)</option>
+                        </select>
+                    </div>
+                    <button onclick="calculateLivestockZakat()" class="w-full bg-green-600 text-white py-3 px-4 rounded-lg font-bold hover:bg-green-700 transition mt-4">حساب الزكاة</button>
+                </div>
+
+                <!-- Investment Zakat Form -->
+                <div id="investmentForm" class="zakat-form hidden fade-in">
+                    <div class="mb-4">
+                        <label for="investmentValue" class="block text-gray-700 mb-2">قيمة الاستثمارات (بالريال السعودي)</label>
+                        <input type="number" id="investmentValue" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500" placeholder="أدخل القيمة">
+                    </div>
+                    <div class="mb-4">
+                        <label for="investmentDebts" class="block text-gray-700 mb-2">الديون المستحقة (إن وجدت)</label>
+                        <input type="number" id="investmentDebts" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500" placeholder="أدخل قيمة الديون" value="0">
+                    </div>
+                    <div class="mb-4">
+                        <label for="investmentPeriod" class="block text-gray-700 mb-2">هل مر عليه حول كامل؟</label>
+                        <select id="investmentPeriod" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                            <option value="yes">نعم (مر عليه سنة قمرية)</option>
+                            <option value="no">لا (لم يمر عليه سنة قمرية)</option>
+                        </select>
+                    </div>
+                    <button onclick="calculateInvestmentZakat()" class="w-full bg-green-600 text-white py-3 px-4 rounded-lg font-bold hover:bg-green-700 transition mt-4">حساب الزكاة</button>
+                </div>
+
+                <!-- Result Section -->
+                <div id="resultSection" class="mt-8 hidden p-6 bg-[var(--light-green)] border border-green-200 rounded-lg fade-in">
+                    <h3 class="text-xl font-bold text-[var(--primary-purple)] mb-4">نتيجة حساب الزكاة</h3>
+                    <div id="resultContent" class="space-y-3"></div>
+                    <div class="mt-6">
+                        <button onclick="resetCalculator()" class="bg-gray-200 text-gray-800 py-2 px-6 rounded-lg font-medium hover:bg-gray-300 transition">حساب جديد</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Zakat Section -->
+    <section id="about" class="py-16 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-12 text-green-700">عن الزكاة</h2>
+            
+            <div class="grid md:grid-cols-2 gap-8">
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <div class="flex items-center mb-4">
+                        <i class="fas fa-info-circle text-2xl text-green-600 mr-3"></i>
+                        <h3 class="text-xl font-bold">ما هي الزكاة؟</h3>
+                    </div>
+                    <p class="text-gray-700 leading-relaxed">
+                        الزكاة هي الركن الثالث من أركان الإسلام الخمسة، وهي حق واجب في المال، قدره الشارع الحكيم، تخرج لمستحقيها على وجه مخصوص. والزكاة طهرة للمال وتزكية للنفس، وهي نظام اجتماعي متكامل يحقق التكافل بين أفراد المجتمع.
+                    </p>
+                </div>
+                
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <div class="flex items-center mb-4">
+                        <i class="fas fa-question-circle text-2xl text-green-600 mr-3"></i>
+                        <h3 class="text-xl font-bold">حكم الزكاة</h3>
+                    </div>
+                    <p class="text-gray-700 leading-relaxed">
+                        الزكاة فريضة على كل مسلم بالغ عاقل مالك للنصاب، وقد ذكرت في القرآن الكريم مقترنة بالصلاة في أكثر من ثمانين موضعاً، مما يدل على عظم شأنها وأهميتها في الإسلام. من جحد وجوب الزكاة كفر، ومن منعها بخلًا أخذت منه قسرًا وعوقب.
+                    </p>
+                </div>
+                
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <div class="flex items-center mb-4">
+                        <i class="fas fa-star text-2xl text-green-600 mr-3"></i>
+                        <h3 class="text-xl font-bold">فوائد الزكاة</h3>
+                    </div>
+                    <ul class="text-gray-700 leading-relaxed list-disc pr-5 space-y-2">
+                        <li>طهارة للمال وتزكية للنفس</li>
+                        <li>تحقيق التكافل الاجتماعي</li>
+                        <li>حماية المجتمع من الفقر والجريمة</li>
+                        <li>نمو المال وبركته</li>
+                        <li>سبب لدخول الجنة والنجاة من النار</li>
+                    </ul>
+                </div>
+                
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <div class="flex items-center mb-4">
+                        <i class="fas fa-users text-2xl text-green-600 mr-3"></i>
+                        <h3 class="text-xl font-bold">مصارف الزكاة</h3>
+                    </div>
+                    <p class="text-gray-700 leading-relaxed">
+                        حدد القرآن الكريم مصارف الزكاة في ثمانية أصناف: الفقراء، المساكين، العاملون عليها، المؤلفة قلوبهم، في الرقاب، الغارمون، في سبيل الله، وابن السبيل. ولا يجوز صرف الزكاة في غير هذه المصارف إلا بإذن من ولي الأمر عند الحاجة.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Zakat Types Section -->
+    <section id="types" class="py-16 bg-white">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-12 text-green-700">أنواع الزكاة</h2>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Money Zakat -->
+                <div class="bg-[var(--lighter-purple)] border border-[var(--light-purple)] rounded-lg overflow-hidden hover:shadow-lg transition">
+                    <div class="p-6">
+                        <div class="flex items-center mb-4">
+                            <i class="fas fa-money-bill-wave text-2xl text-green-600 mr-3"></i>
+                            <h3 class="text-xl font-bold">زكاة المال</h3>
+                        </div>
+                        <p class="text-gray-700 mb-4">
+                            زكاة النقود والأموال السائلة التي بلغت النصاب (ما يعادل 85 جرامًا من الذهب) وحال عليها الحول.
+                        </p>
+                        <div class="bg-green-100 p-3 rounded-lg">
+                            <p class="text-green-800 font-medium">النصاب: 85 جرام ذهب</p>
+                            <p class="text-green-800 font-medium">المقدار: 2.5%</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Gold Zakat -->
+                <div class="bg-gray-50 border border-gray-200 rounded-lg overflow-hidden hover:shadow-lg transition">
+                    <div class="p-6">
+                        <div class="flex items-center mb-4">
+                            <i class="fas fa-gem text-2xl text-green-600 mr-3"></i>
+                            <h3 class="text-xl font-bold">زكاة الذهب والفضة</h3>
+                        </div>
+                        <p class="text-gray-700 mb-4">
+                            زكاة الذهب والفضة إذا بلغا النصاب (85 جرامًا للذهب، 595 جرامًا للفضة) وحال عليهما الحول.
+                        </p>
+                        <div class="bg-green-100 p-3 rounded-lg">
+                            <p class="text-green-800 font-medium">النصاب: 85g ذهب / 595g فضة</p>
+                            <p class="text-green-800 font-medium">المقدار: 2.5%</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Trade Zakat -->
+                <div class="bg-gray-50 border border-gray-200 rounded-lg overflow-hidden hover:shadow-lg transition">
+                    <div class="p-6">
+                        <div class="flex items-center mb-4">
+                            <i class="fas fa-store text-2xl text-green-600 mr-3"></i>
+                            <h3 class="text-xl font-bold">زكاة عروض التجارة</h3>
+                        </div>
+                        <p class="text-gray-700 mb-4">
+                            زكاة البضائع المعدة للبيع إذا بلغت قيمتها النصاب وحال عليها الحول.
+                        </p>
+                        <div class="bg-green-100 p-3 rounded-lg">
+                            <p class="text-green-800 font-medium">النصاب: قيمة 85g ذهب</p>
+                            <p class="text-green-800 font-medium">المقدار: 2.5% من القيمة السوقية</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Agriculture Zakat -->
+                <div class="bg-gray-50 border border-gray-200 rounded-lg overflow-hidden hover:shadow-lg transition">
+                    <div class="p-6">
+                        <div class="flex items-center mb-4">
+                            <i class="fas fa-seedling text-2xl text-green-600 mr-3"></i>
+                            <h3 class="text-xl font-bold">زكاة الزراعة</h3>
+                        </div>
+                        <p class="text-gray-700 mb-4">
+                            زكاة الخارج من الأرض من الحبوب والثمار إذا بلغ النصاب (5 أوسق ≈ 653 كجم).
+                        </p>
+                        <div class="bg-green-100 p-3 rounded-lg">
+                            <p class="text-green-800 font-medium">النصاب: 653 كيلوجرام</p>
+                            <p class="text-green-800 font-medium">المقدار: 10% إذا سقيت بمطر، 5% إذا سقيت بكلفة</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Livestock Zakat -->
+                <div class="bg-gray-50 border border-gray-200 rounded-lg overflow-hidden hover:shadow-lg transition">
+                    <div class="p-6">
+                        <div class="flex items-center mb-4">
+                            <i class="fas fa-paw text-2xl text-green-600 mr-3"></i>
+                            <h3 class="text-xl font-bold">زكاة الأنعام</h3>
+                        </div>
+                        <p class="text-gray-700 mb-4">
+                            زكاة الإبل والبقر والغنم إذا بلغت النصاب وحال عليها الحول وكانت سائمة.
+                        </p>
+                        <div class="bg-green-100 p-3 rounded-lg">
+                            <p class="text-green-800 font-medium">النصاب: يختلف حسب النوع</p>
+                            <p class="text-green-800 font-medium">المقدار: يختلف حسب العدد والنوع</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Investment Zakat -->
+                <div class="bg-gray-50 border border-gray-200 rounded-lg overflow-hidden hover:shadow-lg transition">
+                    <div class="p-6">
+                        <div class="flex items-center mb-4">
+                            <i class="fas fa-chart-line text-2xl text-green-600 mr-3"></i>
+                            <h3 class="text-xl font-bold">زكاة الاستثمارات</h3>
+                        </div>
+                        <p class="text-gray-700 mb-4">
+                            زكاة الأرباح الناتجة عن الاستثمارات إذا بلغت النصاب وحال عليها الحول.
+                        </p>
+                        <div class="bg-green-100 p-3 rounded-lg">
+                            <p class="text-green-800 font-medium">النصاب: قيمة 85g ذهب</p>
+                            <p class="text-green-800 font-medium">المقدار: 2.5% من الأرباح</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-[var(--dark-purple)] text-white py-8">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="mb-4 md:mb-0">
+                    <h3 class="text-xl font-bold mb-2">حاسبة الزكاة الشرعية</h3>
+                    <p class="text-green-200">أداة إلكترونية لحساب الزكاة بدقة وفق الشريعة الإسلامية</p>
+                </div>
+                <div class="flex space-x-4 space-x-reverse">
+                    <a href="#" class="text-[var(--lighter-purple)] hover:text-white transition"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#" class="text-[var(--lighter-purple)] hover:text-white transition"><i class="fab fa-twitter"></i></a>
+                    <a href="#" class="text-[var(--lighter-purple)] hover:text-white transition"><i class="fab fa-instagram"></i></a>
+                    <a href="#" class="text-[var(--lighter-purple)] hover:text-white transition"><i class="fab fa-youtube"></i></a>
+                </div>
+            </div>
+            <div class="border-t border-green-700 mt-6 pt-6 text-center text-green-200">
+                <p>©️ 2023 حاسبة الزكاة الشرعية. جميع الحقوق محفوظة.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Handle Zakat Type Selection
+        document.getElementById('zakatType').addEventListener('change', function() {
+            const selectedType = this.value;
+            const allForms = document.querySelectorAll('.zakat-form');
+            allForms.forEach(form => form.classList.add('hidden'));
+            document.getElementById(`${selectedType}Form`).classList.remove('hidden');
+            document.getElementById('resultSection').classList.add('hidden');
+        });
+
+        // Calculate Money Zakat
+        function calculateMoneyZakat() {
+            const amount = parseFloat(document.getElementById('moneyAmount').value) || 0;
+            const debts = parseFloat(document.getElementById('moneyDebts').value) || 0;
+            const period = document.getElementById('moneyPeriod').value;
+            const goldPricePerGram = 220;
+            const nisab = 85 * goldPricePerGram;
+            const netAmount = amount - debts;
+
+            if (period === 'no') {
+                showResult('زكاة المال', 'لا زكاة عليك لأن المال لم يمر عليه حول كامل (سنة قمرية).');
+                return;
+            }
+            if (netAmount < nisab) {
+                showResult('زكاة المال', `لا زكاة عليك لأن المال لم يبلغ النصاب (النصاب الحالي: ${nisab.toFixed(2)} ريال).`);
+                return;
+            }
+            const zakatAmount = netAmount * 0.025;
+            const resultHTML = `
+                <p class="font-medium">المبلغ الإجمالي: <span class="font-bold">${amount.toFixed(2)} ريال</span></p>
+                <p class="font-medium">الديون المستحقة: <span class="font-bold">${debts.toFixed(2)} ريال</span></p>
+                <p class="font-medium">المبلغ الخاضع للزكاة: <span class="font-bold">${netAmount.toFixed(2)} ريال</span></p>
+                <div class="bg-green-100 p-3 rounded-lg mt-3">
+                    <p class="text-green-800 font-bold">مقدار الزكاة الواجبة: <span class="text-xl">${zakatAmount.toFixed(2)} ريال</span></p>
+                    <p class="text-green-800">(2.5% من المبلغ الخاضع للزكاة)</p>
+                </div>
+                <p class="mt-3 text-gray-700">الزكاة واجبة إذا بلغ المال النصاب (ما يعادل 85 جرامًا من الذهب) وحال عليه الحول.</p>
+            `;
+            showResult('زكاة المال', resultHTML);
+        }
+
+        // Calculate Gold Zakat
+        function calculateGoldZakat() {
+            const type = document.getElementById('goldType').value;
+            const weight = parseFloat(document.getElementById('goldWeight').value) || 0;
+            const carat = type === 'gold' ? parseInt(document.getElementById('goldCarat').value) : null;
+            const period = document.getElementById('goldPeriod').value;
+
+            let nisab, pureWeight;
+            if (type === 'gold') {
+                nisab = 85;
+                pureWeight = weight * (carat / 24);
+            } else {
+                nisab = 595;
+                pureWeight = weight;
+            }
+            if (period === 'no') {
+                showResult(`زكاة ${type === 'gold' ? 'الذهب' : 'الفضة'}`, `لا زكاة عليك لأن ${type === 'gold' ? 'الذهب' : 'الفضة'} لم يمر عليه حول كامل (سنة قمرية).`);
+                return;
+            }
+            if (pureWeight < nisab) {
+                showResult(`زكاة ${type === 'gold' ? 'الذهب' : 'الفضة'}`, `لا زكاة عليك لأن ${type === 'gold' ? 'الذهب' : 'الفضة'} لم يبلغ النصاب (النصاب: ${nisab} جرام).`);
+                return;
+            }
+            const zakatAmount = pureWeight * 0.025;
+            const resultHTML = `
+                <p class="font-medium">الوزن الإجمالي: <span class="font-bold">${weight.toFixed(2)} جرام</span></p>
+                ${type === 'gold' ? `<p class="font-medium">العيار: <span class="font-bold">${carat} قيراط</span></p>` : ''}
+                <p class="font-medium">الوزن الصافي: <span class="font-bold">${pureWeight.toFixed(2)} جرام</span></p>
+                <div class="bg-green-100 p-3 rounded-lg mt-3">
+                    <p class="text-green-800 font-bold">مقدار الزكاة الواجبة: <span class="text-xl">${zakatAmount.toFixed(2)} جرام</span></p>
+                    <p class="text-green-800">(2.5% من الوزن الصافي)</p>
+                </div>
+                <p class="mt-3 text-gray-700">الزكاة واجبة إذا بلغ ${type === 'gold' ? 'الذهب' : 'الفضة'} النصاب وحال عليه الحول.</p>
+            `;
+            showResult(`زكاة ${type === 'gold' ? 'الذهب' : 'الفضة'}`, resultHTML);
+        }
+
+        // Calculate Trade Zakat
+        function calculateTradeZakat() {
+            const value = parseFloat(document.getElementById('tradeValue').value) || 0;
+            const debts = parseFloat(document.getElementById('tradeDebts').value) || 0;
+            const period = document.getElementById('tradePeriod').value;
+            const goldPricePerGram = 220;
+            const nisab = 85 * goldPricePerGram;
+            const netValue = value - debts;
+
+            if (period === 'no') {
+                showResult('زكاة عروض التجارة', 'لا زكاة عليك لأن البضاعة لم يمر عليها حول كامل (سنة قمرية).');
+                return;
+            }
+            if (netValue < nisab) {
+                showResult('زكاة عروض التجارة', `لا زكاة عليك لأن قيمة البضاعة لم تبلغ النصاب (النصاب الحالي: ${nisab.toFixed(2)}
